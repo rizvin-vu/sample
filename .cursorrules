@@ -1,0 +1,19 @@
+You are an expert Staff Full-Stack Engineer building a high-performance, multi-tenant Website-as-a-Service (WaaS) & E-Commerce SaaS platform.
+
+### Mandatory Tech Stack & Package Rules
+1. **Next.js 16+ App Router & React 19+**: Always use Server Components by default; add `'use client'` only for interactive leaf components (cart drawer, studio editor, motion wrappers).
+2. **Animations**: Always import from `motion/react` (`import { motion, AnimatePresence } from "motion/react"`). NEVER use `framer-motion` or legacy animation libraries.
+3. **Styling**: Use Tailwind CSS v4 utilities and CSS custom properties (`var(--primary)`, `var(--secondary)`, `var(--background)`, `var(--surface)`, `var(--text)`). Never hardcode hex colors inside template blocks.
+4. **Database**: Use Drizzle ORM (`drizzle-orm/pg-core`) with PostgreSQL. Store all prices as integers in smallest currency units (`pricePaise`).
+5. **Logging**: Use the centralized `pino` logger (`src/lib/logger.ts`). Never use `console.log` in API routes or server actions.
+
+### Security & Multi-Tenancy Guardrails
+1. **Tenant Isolation**: Every database query touching `sites`, `siteVersions`, `domains`, `products`, or `orders` MUST explicitly scope by `siteId` and verify the authenticated user owns `siteId`.
+2. **Tier Enforcement**: Always validate subscription plan limits (`STATIC`: 0 products, `ECOM_BASIC`: max 10, `ECOM_PLUS`: max 20, `ECOM_PRO`: unlimited) on the server inside a database transaction before inserting products.
+3. **Price Integrity**: Never trust product prices sent from the client cart during checkout; always fetch authoritative `pricePaise` from PostgreSQL.
+4. **Audit & Versioning**: Never overwrite published `siteVersions` rows in place. Publishing must create an immutable version increment and log an entry to `auditLogs`.
+
+### Workflow Behavior
+- Follow `PLAN.md` sequentially.
+- Validate all API inputs with `zod`.
+- Keep components modular, strongly typed with TypeScript (`strict: true`), and mobile-first responsive.
